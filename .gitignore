@@ -1,0 +1,9 @@
+.env
+mosquitto/passwords
+__pycache__/
+*.pyc
+*.db
+.venv/
+screenshots/
+.vscode/
+.vscode/

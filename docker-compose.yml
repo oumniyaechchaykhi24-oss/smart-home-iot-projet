@@ -1,0 +1,47 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: smarthome-mqtt
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/passwords:/mosquitto/config/passwords:ro
+      - mosquitto_data:/mosquitto/data
+
+  simulator:
+    build: ./simulator
+    container_name: smarthome-simulator
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      - mosquitto
+
+  gateway:
+    build: ./gateway
+    container_name: smarthome-gateway
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      - mosquitto
+
+  platform:
+    build: ./platform
+    container_name: smarthome-platform
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - database_data:/data
+    depends_on:
+      - mosquitto
+      - gateway
+
+volumes:
+  mosquitto_data:
+  database_data:

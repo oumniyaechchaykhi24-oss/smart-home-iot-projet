@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home IoT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">Smart Home IoT</div>
+
+    <nav>
+        <a href="#accueil">Accueil</a>
+        <a href="#equipment">Ma maison</a>
+        <a href="#statistics">Statistiques</a>
+        <a href="#journal">Historique</a>
+    </nav>
+
+    <button onclick="toggleTheme()">☀ / ☾</button>
+</header>
+
+<main class="container">
+
+    <!-- Accueil -->
+    <section class="welcome" id="accueil">
+        <div>
+            <p class="subtitle">Tableau de bord</p>
+            <h1>Gestion de la maison</h1>
+            <p>Suivi des capteurs et contrôle des équipements.</p>
+            <p id="clock"></p>
+        </div>
+
+        <div class="home-mode">
+            <span id="connection" class="badge">Connexion...</span>
+
+            <p>Mode actuel : <strong id="mode">--</strong></p>
+
+            <button onclick="changeMode('presence')">Présence</button>
+            <button onclick="changeMode('absence')">Absence</button>
+        </div>
+    </section>
+
+    <!-- Indicateurs -->
+    <section class="summary">
+
+        <div class="summary-card">
+            <h3>Température intérieure</h3>
+            <p id="temperature" class="value">-- °C</p>
+            <p id="comfort">--</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>Puissance électrique</h3>
+            <p id="energy" class="value">-- W</p>
+            <p id="eco">--</p>
+            <small>Puissance estimée des équipements</small>
+        </div>
+
+        <div class="summary-card" id="securityCard">
+            <h3>Sécurité</h3>
+            <p id="securityStatus">Surveillance active</p>
+            <a href="#security">Voir les alertes</a>
+        </div>
+
+    </section>
+
+    <h2 id="equipment">Plan et équipements</h2>
+    <p class="subtitle">État des équipements en temps réel.</p>
+
+    <section class="home-layout">
+
+        <!-- Plan de la maison -->
+        <div class="floor-card">
+
+            <div class="floor-header">
+                <div>
+                    <h3>Plan de la maison</h3>
+                    <p class="subtitle">Vue de dessus</p>
+                </div>
+
+                <button id="heatmapButton" onclick="toggleHeatmap()">
+                    Carte thermique
+                </button>
+            </div>
+
+            <div class="floor-container">
+
+                <svg id="houseMap" viewBox="0 0 800 560"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <defs>
+                        <pattern id="floorPattern"
+                                 width="24" height="24"
+                                 patternUnits="userSpaceOnUse">
+
+                            <rect width="24" height="24" fill="#e8dfd7"/>
+
+                            <path d="M24 0 H0 V24"
+                                  fill="none"
+                                  stroke="#d5cbc2"
+                                  stroke-width="0.7"/>
+                        </pattern>
+
+                        <radialGradient id="lightGradient">
+                            <stop offset="0%" stop-color="#fff9ba"
+                                  stop-opacity="0.95"/>
+                            <stop offset="50%" stop-color="#ffd54f"
+                                  stop-opacity="0.5"/>
+                            <stop offset="100%" stop-color="#ffd54f"
+                                  stop-opacity="0"/>
+                        </radialGradient>
+
+                        <radialGradient id="thermalGradient">
+                            <stop id="heatCenter" offset="0%"
+                                  stop-color="#ef4444"
+                                  stop-opacity="0.85"/>
+
+                            <stop id="heatMiddle" offset="40%"
+                                  stop-color="#facc15"
+                                  stop-opacity="0.65"/>
+
+                            <stop id="heatOuter" offset="75%"
+                                  stop-color="#22c55e"
+                                  stop-opacity="0.35"/>
+
+                            <stop offset="100%"
+                                  stop-color="#2563eb"
+                                  stop-opacity="0"/>
+                        </radialGradient>
+
+                        <radialGradient id="heaterGradient">
+                            <stop offset="0%" stop-color="#ef4444"
+                                  stop-opacity="0.9"/>
+                            <stop offset="50%" stop-color="#fb923c"
+                                  stop-opacity="0.5"/>
+                            <stop offset="100%" stop-color="#facc15"
+                                  stop-opacity="0"/>
+                        </radialGradient>
+
+                        <clipPath id="houseClip">
+                            <rect x="40" y="30" width="720" height="490"/>
+                        </clipPath>
+                    </defs>
+
+                    <!-- Sol et pièces -->
+                    <rect x="40" y="30" width="720" height="490"
+                          fill="url(#floorPattern)"/>
+
+                    <rect class="room-floor"
+                          x="45" y="35" width="350" height="245"
+                          fill="#e7ddd2"/>
+
+                    <rect class="room-floor"
+                          x="405" y="35" width="350" height="245"
+                          fill="#d9dce5"/>
+
+                    <rect class="room-floor"
+                          x="45" y="290" width="255" height="225"
+                          fill="#dce4df"/>
+
+                    <rect class="room-floor"
+                          x="310" y="290" width="175" height="225"
+                          fill="#e6e0d8"/>
+
+                    <rect class="room-floor"
+                          x="495" y="290" width="260" height="225"
+                          fill="#d8e3e7"/>
+
+                    <!-- Mobilier du salon -->
+                    <g class="furniture">
+
+                        <rect x="70" y="85" width="75" height="155"
+                              rx="12" fill="#a9988c"/>
+
+                        <rect x="82" y="100" width="50" height="55"
+                              rx="7" fill="#c7b8ac"/>
+
+                        <rect x="82" y="165" width="50" height="55"
+                              rx="7" fill="#c7b8ac"/>
+
+                        <rect x="175" y="115" width="135" height="110"
+                              rx="15" fill="#bca99b"/>
+
+                        <rect x="195" y="135" width="95" height="70"
+                              rx="12" fill="#8b6955"/>
+
+                        <rect x="350" y="95" width="15" height="120"
+                              rx="3" fill="#343434"/>
+
+                    </g>
+
+                    <!-- Chambre -->
+                    <g class="furniture">
+
+                        <rect x="475" y="65" width="175" height="175"
+                              rx="8" fill="#957f76"/>
+
+                        <rect x="485" y="75" width="155" height="155"
+                              rx="5" fill="#f7f4ef"/>
+
+                        <rect x="495" y="85" width="65" height="42"
+                              rx="8" fill="#ffffff"/>
+
+                        <rect x="565" y="85" width="65" height="42"
+                              rx="8" fill="#ffffff"/>
+
+                        <rect x="485" y="140" width="155" height="90"
+                              rx="4" fill="#b18a9b"/>
+
+                        <rect x="425" y="75" width="40" height="40"
+                              rx="4" fill="#a88d7b"/>
+
+                        <rect x="660" y="75" width="40" height="40"
+                              rx="4" fill="#a88d7b"/>
+
+                    </g>
+
+                    <!-- Cuisine -->
+                    <g class="furniture">
+
+                        <rect x="60" y="305" width="220" height="45"
+                              rx="4" fill="#82958a"/>
+
+                        <rect x="60" y="350" width="45" height="145"
+                              rx="4" fill="#82958a"/>
+
+                        <rect x="120" y="313" width="55" height="28"
+                              rx="5" fill="#cbd5e1"/>
+
+                        <rect x="210" y="312" width="55" height="32"
+                              rx="3" fill="#374151"/>
+
+                        <circle cx="224" cy="322" r="6" fill="#9ca3af"/>
+                        <circle cx="249" cy="322" r="6" fill="#9ca3af"/>
+                        <circle cx="224" cy="336" r="6" fill="#9ca3af"/>
+                        <circle cx="249" cy="336" r="6" fill="#9ca3af"/>
+
+                        <rect x="150" y="400" width="100" height="65"
+                              rx="10" fill="#b19a82"/>
+
+                    </g>
+
+                    <!-- Salle de bain -->
+                    <g class="furniture">
+
+                        <rect x="610" y="310" width="125" height="65"
+                              rx="20" fill="#ffffff" stroke="#a7b5bd"/>
+
+                        <rect x="620" y="320" width="105" height="45"
+                              rx="17" fill="#dcecf1"/>
+
+                        <ellipse cx="540" cy="350" rx="23" ry="32"
+                                 fill="#ffffff"/>
+
+                        <rect x="520" y="310" width="40" height="25"
+                              rx="5" fill="#ffffff"/>
+
+                        <rect x="650" y="445" width="75" height="45"
+                              rx="12" fill="#ffffff"/>
+
+                    </g>
+
+                    <!-- Zones thermiques simulées -->
+                    <g id="heatmapLayer" clip-path="url(#houseClip)">
+
+                        <ellipse id="temperatureHeat"
+                                 cx="235" cy="155"
+                                 rx="240" ry="200"
+                                 fill="url(#thermalGradient)"/>
+
+                        <ellipse id="heaterHeat"
+                                 cx="715" cy="195"
+                                 rx="230" ry="200"
+                                 fill="url(#heaterGradient)"/>
+
+                    </g>
+
+                    <circle id="lampGlow"
+                            cx="235" cy="155" r="140"
+                            fill="url(#lightGradient)"
+                            pointer-events="none"/>
+
+                    <!-- Murs -->
+                    <g class="walls"
+                       stroke="#454047"
+                       stroke-width="10"
+                       fill="none"
+                       stroke-linecap="square">
+
+                        <path d="M40 520 V30 H760 V520"/>
+                        <path d="M40 520 H355"/>
+                        <path d="M435 520 H760"/>
+
+                        <path d="M400 30 V280"/>
+                        <path d="M40 285 H325"/>
+                        <path d="M375 285 H425"/>
+                        <path d="M475 285 H760"/>
+                        <path d="M305 285 V365"/>
+                        <path d="M305 425 V520"/>
+                        <path d="M490 285 V365"/>
+                        <path d="M490 425 V520"/>
+
+                    </g>
+
+                    <!-- Fenêtres -->
+                    <g stroke="#79c5df" stroke-width="7">
+
+                        <path d="M150 30 H280"/>
+                        <path d="M510 30 H640"/>
+                        <path d="M40 110 V205"/>
+                        <path d="M760 105 V205"/>
+                        <path d="M120 520 H240"/>
+
+                    </g>
+
+                    <g class="room-labels"
+                       font-size="16"
+                       font-weight="bold"
+                       fill="#41343b"
+                       text-anchor="middle">
+
+                        <text x="220" y="60">Salon</text>
+                        <text x="580" y="265">Chambre</text>
+                        <text x="180" y="385">Cuisine</text>
+                        <text x="400" y="320">Couloir</text>
+                        <text x="620" y="415">Salle de bain</text>
+
+                    </g>
+
+                    <!-- Lampe -->
+                    <g id="mapLamp"
+                       class="map-device"
+                       role="button"
+                       tabindex="0"
+                       aria-label="Commander la lampe"
+                       onclick="toggleDevice('lamp')">
+
+                        <circle class="device-marker"
+                                cx="235" cy="155" r="25"/>
+
+                        <g fill="none"
+                           stroke="#ffffff"
+                           stroke-width="2">
+
+                            <path d="M228 157
+                                     C217 145 230 133 235 137
+                                     C246 134 253 148 242 157
+                                     L240 163 H230 Z"/>
+
+                            <path d="M230 167 H240"/>
+                            <path d="M232 171 H238"/>
+
+                        </g>
+
+                    </g>
+
+                    <!-- Capteur de température -->
+                    <g id="mapTemperature">
+
+                        <rect x="155" y="240"
+                              width="135" height="30"
+                              rx="5" fill="#29242c"/>
+
+                        <text id="mapTempValue"
+                              x="222" y="260"
+                              text-anchor="middle"
+                              font-size="14"
+                              fill="#ffffff">-- °C</text>
+
+                    </g>
+
+                    <!-- Chauffage -->
+                    <g id="mapHeater"
+                       class="map-device"
+                       role="button"
+                       tabindex="0"
+                       aria-label="Commander le chauffage"
+                       onclick="toggleDevice('heater')">
+
+                        <rect x="695" y="145"
+                              width="40" height="95"
+                              rx="5" fill="#80777c"/>
+
+                        <g stroke="#ffffff" stroke-width="3">
+                            <path d="M705 155 V230"/>
+                            <path d="M715 155 V230"/>
+                            <path d="M725 155 V230"/>
+                        </g>
+
+                    </g>
+
+                    <g id="heatWaves"
+                       fill="none"
+                       stroke="#f97316"
+                       stroke-width="4">
+
+                        <path class="heat-wave"
+                              d="M680 155 Q660 170 680 185"/>
+
+                        <path class="heat-wave"
+                              d="M665 165 Q645 185 665 205"/>
+
+                        <path class="heat-wave"
+                              d="M650 175 Q630 195 650 215"/>
+
+                    </g>
+
+                    <!-- Détecteur de mouvement -->
+                    <g id="motionRadar">
+
+                        <circle class="radar-wave"
+                                cx="400" cy="385" r="25"/>
+
+                        <circle class="radar-wave second"
+                                cx="400" cy="385" r="25"/>
+
+                        <circle class="radar-wave third"
+                                cx="400" cy="385" r="25"/>
+
+                    </g>
+
+                    <circle id="motionMarker"
+                            cx="400" cy="385" r="20"
+                            fill="#64748b"/>
+
+                    <circle cx="400" cy="385" r="6"
+                            fill="#ffffff"/>
+
+                    <text x="400" y="425"
+                          font-size="12"
+                          text-anchor="middle"
+                          fill="#41343b">Mouvement</text>
+
+                    <!-- Porte principale -->
+                    <g id="doorPanel">
+
+                        <line x1="355" y1="520"
+                              x2="435" y2="520"
+                              stroke="#8b5e3c"
+                              stroke-width="9"/>
+
+                    </g>
+
+                    <path d="M435 520 A80 80 0 0 0 355 440"
+                          fill="none"
+                          stroke="#8b817a"
+                          stroke-width="1.5"
+                          stroke-dasharray="5 4"/>
+
+                    <circle id="doorMarker"
+                            cx="400" cy="485" r="10"
+                            fill="#22c55e"/>
+
+                    <text x="400" y="550"
+                          font-size="14"
+                          text-anchor="middle"
+                          fill="#94a3b8">Entrée principale</text>
+
+                </svg>
+
+            </div>
+
+            <div id="heatmapLegend" class="heatmap-legend">
+                <span>Froid</span>
+                <div class="thermal-scale"></div>
+                <span>Chaud</span>
+            </div>
+
+            <p class="map-note">
+                La carte thermique représente une estimation simulée
+                à partir du capteur de température et du chauffage.
+            </p>
+
+            <p class="map-note">
+                Cliquez sur la lampe ou le chauffage pour modifier leur état.
+            </p>
+
+        </div>
+
+        <!-- Commandes -->
+        <aside class="control-panel">
+
+            <div class="room-card">
+                <h2>Salon</h2>
+
+                <div class="device">
+                    <h3>Éclairage</h3>
+                    <p id="lamp" class="value">--</p>
+
+                    <button class="on"
+                            onclick="sendCommand('lamp', true)">
+                        ON
+                    </button>
+
+                    <button class="off"
+                            onclick="sendCommand('lamp', false)">
+                        OFF
+                    </button>
+                </div>
+
+                <small>Capteur de température installé dans le salon.</small>
+            </div>
+
+            <div class="room-card">
+                <h2>Chambre</h2>
+
+                <div class="device">
+                    <h3>Chauffage</h3>
+                    <p id="heater" class="value">--</p>
+
+                    <button class="on"
+                            onclick="sendCommand('heater', true)">
+                        ON
+                    </button>
+
+                    <button class="off"
+                            onclick="sendCommand('heater', false)">
+                        OFF
+                    </button>
+                </div>
+            </div>
+
+            <div class="room-card">
+                <h2>Entrée et couloir</h2>
+
+                <div class="device">
+                    <h3>Porte principale</h3>
+                    <p id="door" class="value">--</p>
+                </div>
+
+                <div class="device">
+                    <h3>Détecteur de mouvement</h3>
+                    <p id="motion" class="value">--</p>
+                </div>
+            </div>
+
+        </aside>
+
+    </section>
+
+    <!-- Statistiques -->
+    <h2 id="statistics">Suivi des capteurs</h2>
+
+    <section class="statistics">
+
+        <div class="chart-card">
+            <h3>Évolution de la température</h3>
+            <p>Dernières mesures enregistrées</p>
+
+            <canvas id="temperatureChart"
+                    width="600" height="250">
+            </canvas>
+        </div>
+
+        <div class="alerts-section" id="security">
+            <h3>Alertes de sécurité</h3>
+            <div id="alerts">Chargement...</div>
+        </div>
+
+    </section>
+
+    <!-- Historique -->
+    <section class="history-section" id="journal">
+
+        <h2>Historique des événements</h2>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date et heure</th>
+                        <th>Équipement</th>
+                        <th>Type</th>
+                        <th>Valeur</th>
+                    </tr>
+                </thead>
+
+                <tbody id="history"></tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    Projet Smart Home IoT — Cloud Computing et IoT
+    <br>
+    oumnya ECHCHAIKHI — S5 — 2026/2027
+</footer>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
